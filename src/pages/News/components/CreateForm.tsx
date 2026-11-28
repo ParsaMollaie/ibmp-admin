@@ -18,16 +18,25 @@ interface CreateFormProps {
   onSuccess: () => void;
 }
 
+// Articles may only use a root category or a direct child of one (backend enforces it too).
 const buildTreeSelectOptions = (
   items: API.CategoryTreeItem[],
-): { title: string; value: string; key: string; children?: any[] }[] => {
+  depth = 0,
+): {
+  title: string;
+  value: string;
+  key: string;
+  disabled: boolean;
+  children?: any[];
+}[] => {
   return items.map((item) => ({
     title: item.title,
     value: item.id,
     key: item.id,
+    disabled: depth > 1,
     children:
       item.children && item.children.length > 0
-        ? buildTreeSelectOptions(item.children)
+        ? buildTreeSelectOptions(item.children, depth + 1)
         : undefined,
   }));
 };
@@ -185,8 +194,7 @@ const CreateForm: React.FC<CreateFormProps> = ({
       <Form.Item name="category_ids" label="دسته‌بندی">
         <TreeSelect
           treeData={categoryOptions}
-          treeCheckable
-          showCheckedStrategy={TreeSelect.SHOW_CHILD}
+          multiple
           showSearch
           treeNodeFilterProp="title"
           placeholder="انتخاب دسته‌بندی (چند انتخابی)"

@@ -23,6 +23,14 @@ import CreateForm from './components/CreateForm';
 import UpdateForm, { FormValueType } from './components/UpdateForm';
 import UserRolesForm from './components/UserRolesForm';
 
+const fileToBase64 = (file: Blob): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+  });
+
 const handleUpdate = async (fields: FormValueType) => {
   const hide = message.loading('در حال به روز رسانی');
 
@@ -36,12 +44,16 @@ const handleUpdate = async (fields: FormValueType) => {
   }
 
   try {
+    const newAvatar = fields.avatar_file?.[0]?.originFileObj;
     await updateUser(id, {
       username: fields.username,
       first_name: fields.first_name,
       last_name: fields.last_name,
       email: fields.email,
       job_position: fields.job_position,
+      user_type: fields.user_type,
+      // Only a newly picked file is sent; omitting it keeps the current avatar.
+      ...(newAvatar ? { avatar: await fileToBase64(newAvatar) } : {}),
     });
 
     hide();

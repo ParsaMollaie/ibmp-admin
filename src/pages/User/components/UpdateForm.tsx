@@ -1,4 +1,11 @@
-import { ModalForm, ProForm, ProFormText } from '@ant-design/pro-components';
+import {
+  ModalForm,
+  ProForm,
+  ProFormSelect,
+  ProFormText,
+  ProFormUploadButton,
+} from '@ant-design/pro-components';
+import type { UploadFile } from 'antd';
 import { Divider } from 'antd';
 import React from 'react';
 
@@ -6,6 +13,8 @@ export interface FormValueType extends Partial<API.UserInfo> {
   id?: string;
   first_name?: string;
   last_name?: string;
+  /** New avatar picked in the modal; only a freshly chosen file carries `originFileObj`. */
+  avatar_file?: UploadFile[];
 }
 
 export interface UpdateFormProps {
@@ -31,6 +40,17 @@ const UpdateForm: React.FC<UpdateFormProps> = (props) => (
       last_name: props.values.last_name,
       email: props.values.email,
       job_position: props.values.job_position,
+      user_type: props.values.user_type,
+      avatar_file: props.values.avatar
+        ? [
+            {
+              uid: '-1',
+              name: 'avatar',
+              status: 'done',
+              url: props.values.avatar,
+            },
+          ]
+        : [],
     }}
     onFinish={props.onSubmit}
     submitter={{
@@ -51,6 +71,17 @@ const UpdateForm: React.FC<UpdateFormProps> = (props) => (
       width="xl"
       rules={[{ required: true, message: 'لطفاً نام کاربری را وارد کنید' }]}
       placeholder="نام کاربری را وارد کنید"
+    />
+    <ProFormSelect
+      name="user_type"
+      label="نوع کاربر"
+      width="xl"
+      tooltip="با تغییر از ادمین به کاربر، همه‌ی نقش‌های این کاربر حذف می‌شود."
+      rules={[{ required: true, message: 'لطفاً نوع کاربر را انتخاب کنید' }]}
+      options={[
+        { label: 'ادمین', value: 'admin' },
+        { label: 'کاربر', value: 'client' },
+      ]}
     />
     <ProFormText
       name="email"
@@ -83,7 +114,22 @@ const UpdateForm: React.FC<UpdateFormProps> = (props) => (
       name="job_position"
       label="سمت شغلی"
       width="xl"
+      dependencies={['user_type']}
+      rules={[
+        ({ getFieldValue }) => ({
+          required: getFieldValue('user_type') === 'client',
+          message: 'برای کاربر از نوع "کاربر"، وارد کردن سمت شغلی الزامی است',
+        }),
+      ]}
       placeholder="سمت شغلی را وارد کنید"
+    />
+    <ProFormUploadButton
+      name="avatar_file"
+      label="تصویر پروفایل"
+      max={1}
+      title="انتخاب تصویر"
+      accept="image/*"
+      fieldProps={{ listType: 'picture-card', beforeUpload: () => false }}
     />
   </ModalForm>
 );
