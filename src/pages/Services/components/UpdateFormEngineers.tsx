@@ -241,15 +241,16 @@ const UpdateFormEngineers: React.FC<UpdateFormProps> = ({
         }
       });
 
-      // Set avatar/banner/catalog previews
+      // Set logo/banner/catalog previews. The site shows `logo` (falling back to the avatar),
+      // so this upload edits the logo, like the client form and the company form.
       setAvatarFile(
-        record.avatar
+        record.logo
           ? [
               {
-                uid: '-avatar',
-                name: 'avatar',
+                uid: '-logo',
+                name: 'logo',
                 status: 'done',
-                url: record.avatar,
+                url: record.logo,
               },
             ]
           : [],
@@ -536,7 +537,7 @@ const UpdateFormEngineers: React.FC<UpdateFormProps> = ({
         videos: (values.videos || [])
           .filter((v: string) => !!v?.trim())
           .map(toVideoEmbedUrl),
-        avatar: avatarValue,
+        logo: avatarValue,
         banner: bannerValue,
         catalog: catalogValue,
         incorporation_year: values.incorporation_year || undefined,
@@ -1160,12 +1161,12 @@ const UpdateFormEngineers: React.FC<UpdateFormProps> = ({
         {/* Avatar, Banner & Catalog */}
         <Card
           size="small"
-          title="آواتار، بنر و کاتالوگ"
+          title="لوگو، بنر و کاتالوگ"
           style={{ marginBottom: 16 }}
         >
           <Row gutter={16}>
             <Col span={8}>
-              <Form.Item label="آواتار">
+              <Form.Item label="لوگو">
                 <Upload {...getAvatarUploadProps()}>
                   {avatarFile.length === 0 && (
                     <div>

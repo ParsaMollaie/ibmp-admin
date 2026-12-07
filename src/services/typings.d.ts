@@ -1100,6 +1100,7 @@ declare namespace API {
     email?: string;
     website?: string;
     videos?: string[];
+    logo?: string | null;
     avatar?: string | null;
     banner?: string | null;
     catalog?: string | null;
